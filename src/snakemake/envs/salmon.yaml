@@ -5,5 +5,5 @@ channels:
   - bioconda
   - nodefaults
 dependencies:
-  - salmon
+  - salmon == 1.10.1
   # - tbb == 2020.2
