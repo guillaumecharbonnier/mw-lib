@@ -30,7 +30,7 @@ rule mixcr_analyze_pe:
     conda:
         "../envs/mixcr.yaml"
     priority: 10
-    threads: 2
+    threads: 8
     shell:
         """
         # mixcr analyze {params.extra} -f {input.fq1} {input.fq2} {params.outprefix}
@@ -39,7 +39,7 @@ rule mixcr_analyze_pe:
         tmpdir=$(mktemp -d /tmp/mixcr_analyze_pe.XXXXXX)
         tmpprefix=$(basename {params.outprefix})
         mkdir -p "$tmpdir"/"$tmpprefix"
-        mixcr analyze {params.extra} -f {input.fq1} {input.fq2} "$tmpdir"/"$tmpprefix"
+        mixcr analyze {params.extra} -f --threads {threads} {input.fq1} {input.fq2} "$tmpdir"/"$tmpprefix"
         mv "$tmpdir"/* $(dirname {params.outprefix})/
         rmdir "$tmpdir"
         """
@@ -73,8 +73,8 @@ rule mixcr_analyze_se:
     conda:
         "../envs/mixcr.yaml"
     priority: 10
-    threads: 2
+    threads: 8
     shell:
         """
-        mixcr analyze {params.extra} -f {input.fq} {params.outdir}
+        mixcr analyze {params.extra} -f --threads {threads} {input.fq} {params.outdir}
         """
