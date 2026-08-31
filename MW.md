@@ -34,6 +34,7 @@ Shared metaworkflow (mw-lib/Snakefile)
 - It constructs an mwconf dict (mwconf['ids'], mwconf['targets']) used by rules and scripts; this avoids passing huge config objects into script: blocks.
 - Hooks (onstart/onsuccess/onerror) are discovered by glob and executed by the top-level Snakefile.
 - The top-level Snakefile assumes workflows and data are organized as sibling mw-* directories so relative globs (../mw*/...) resolve consistently.
+- Included Python (imports.py, variables.py, functions/*.py) is loaded into **every** mw-* run, regardless of which project is invoked. It must never read files with cwd-relative paths (`WDIR`, `os.getcwd()`): resolve the project root from the file's own location with `workflow.current_basedir` instead (e.g. `os.path.dirname(os.path.dirname(str(workflow.current_basedir)))` for files in `src/snakemake/`). Reference implementation: mw-nanopore-rna/src/snakemake/imports.py.
 
 inp / out folders: principle and usage
 
