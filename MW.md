@@ -78,6 +78,14 @@ Practical recommendations
   conda activate mw-snakemake
   Then run snakemake from the activated environment (or use conda run -n mw-snakemake snakemake ...). This ensures consistent tool versions and reproducible runs.
 
+Delivering reader editions (Kobo Forma) via Google Drive
+
+- Some projects build e-reader editions of their Quarto reports in out/quarto/kobo/ (example: mw-nanopore/src/qmd/build_kobo.py produces one Forma-sized PDF + one EPUB, from the frozen website render, no code execution). A second model renders pages individually as landscape Forma PDFs from the website sources themselves, via a harness that injects Kobo front-matter into a transient copy (mw-nanopore/koarto/render_koarto.py; the full spec — single-source doctrine, Forma page geometry, the budgeted greyscale-safe palette, measured table/figure vertical budgets and typst traps — is the koarto repo AGENTS.md, sibling repo ../koarto).
+- Delivery goes through the Google account linked to the reader's Google Drive integration; the device only reads the Drive folder named "Rakuten Kobo", which the integration creates on first link. Never create a second folder with that name by hand.
+- Helper tool: ~/bin/push_kobo.py [--dry-run] FILE... (uses the `gog` CLI). It resolves the correct folder (root listing + full-text search; disambiguates by content: our files first, then the Kobo helper PDF; refuses to guess), replaces existing same-named files in place (gog drive upload --replace, so links and the reader library keep pointing at the fresh copy), and caches the folder id in ~/.config/push_kobo/state.json (override path with $PUSH_KOBO_STATE, account with $KOBO_DRIVE_ACCOUNT).
+- One-time prerequisites (verified 2026-10-29 with account gc.bioinfo.asnafi@gmail.com): the Drive API must be enabled in the gog OAuth client's Google Cloud project (otherwise 403 accessNotConfigured), and the stored token must include the drive scope — re-run gog auth add <email> --services calendar,tasks,drive --remote (step 1 prints the consent URL, step 2 exchanges the pasted redirect URL).
+- On the reader: Google Drive > Rakuten Kobo > download. Large books (100+ MB PDFs) upload fine but download over Wi-Fi slowly.
+
 Troubleshooting
 
 - If includes fail, check the relative glob patterns in mw-lib/Snakefile and confirm sibling mw-* directories exist and are accessible.
