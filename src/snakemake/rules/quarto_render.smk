@@ -42,6 +42,15 @@ rule quarto_render:
         outdir = lambda w, output: os.path.abspath("out/quarto/render"),
     conda:
         "../envs/quarto.yaml"
+    # one quarto process per Quarto project at a time: single-document
+    # renders of the same project share .quarto/ and _freeze/, and two
+    # concurrent quarto CLIs there race (observed 2026-12-01: one render of
+    # the pair dies with exit 1 while the sibling succeeds). A named global
+    # resource of 1 is the Snakemake 9 way to serialize (concurrency-group
+    # was removed); undeclared resources default to unlimited, so projects
+    # that never hit the cap are unaffected.
+    resources:
+        quarto = 1,
     shell:
         """
         cd {params.project} && quarto render {wildcards.name}.qmd --to html --output-dir {params.outdir}
